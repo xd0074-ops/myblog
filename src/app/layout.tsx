@@ -1,6 +1,18 @@
 import type { Metadata } from 'next';
-import { Inspector } from 'react-dev-inspector';
 import './globals.css';
+
+// 开发环境动态导入 react-dev-inspector
+const isDev = process.env.NODE_ENV === 'development';
+
+let Inspector: any = null;
+if (isDev) {
+  try {
+    const inspectorModule = require('react-dev-inspector');
+    Inspector = inspectorModule.Inspector;
+  } catch (e) {
+    // 忽略错误
+  }
+}
 
 export const metadata: Metadata = {
   title: {
@@ -63,12 +75,12 @@ export default function RootLayout({
 }>) {
   const isDev = process.env.NODE_ENV === 'development';
 
-  return (
-    <html lang="en">
-      <body className={`antialiased`}>
-        {isDev && <Inspector />}
-        {children}
-      </body>
-    </html>
-  );
-}
+return (
+  <html lang="en">
+    <body className={`antialiased`}>
+      {isDev && Inspector && <Inspector />}
+      {children}
+    </body>
+  </html>
+);
+fix: 修复 react-dev-inspector 在生产环境构建错误
